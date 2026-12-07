@@ -2003,7 +2003,6 @@
     <button class="mori-activity-icon" data-target-view="calendar" title="Life Calendar">C</button>
     <button class="mori-activity-icon" data-target-view="routines" title="Routines">R</button>
     <button class="mori-activity-icon" data-target-view="memo" title="Notes">N</button>
-    <button class="mori-activity-icon" data-target-view="meetings" title="Meetings">M</button>
     <button class="mori-activity-icon" data-target-view="knowledge" title="Knowledge">K</button>
     <button class="mori-activity-icon" data-target-view="reference" title="Reference">F</button>
     <span class="mori-activity-spacer"></span>
@@ -2017,7 +2016,6 @@
       <button class="tab-btn" data-view="calendar"><span class="tab-icon">#</span><span class="tab-label" data-key="calendar">Life Calendar</span><span class="tab-pin" data-key="calendar" title="상단에 고정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 00-1.11-1.79l-1.78-.9A2 2 0 0115 10.76V6h1a1 1 0 000-2H8a1 1 0 000 2h1v4.76a2 2 0 01-1.11 1.79l-1.78.9A2 2 0 005 15.24V17z"/></svg></span><span class="tab-edit" data-key="calendar" title="Rename">✎</span></button>
       <button class="tab-btn" data-view="routines"><span class="tab-icon">{ }</span><span class="tab-label" data-key="routines">Routines</span><span class="tab-pin" data-key="routines" title="상단에 고정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 00-1.11-1.79l-1.78-.9A2 2 0 0115 10.76V6h1a1 1 0 000-2H8a1 1 0 000 2h1v4.76a2 2 0 01-1.11 1.79l-1.78.9A2 2 0 005 15.24V17z"/></svg></span><span class="tab-edit" data-key="routines" title="Rename">✎</span></button>
       <button class="tab-btn" data-view="memo"><span class="tab-icon">@</span><span class="tab-label" data-key="memo">Notes</span><span class="tab-pin" data-key="memo" title="상단에 고정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 00-1.11-1.79l-1.78-.9A2 2 0 0115 10.76V6h1a1 1 0 000-2H8a1 1 0 000 2h1v4.76a2 2 0 01-1.11 1.79l-1.78.9A2 2 0 005 15.24V17z"/></svg></span><span class="tab-edit" data-key="memo" title="Rename">✎</span></button>
-      <button class="tab-btn" data-view="meetings"><span class="tab-icon">○</span><span class="tab-label" data-key="meetings">Meetings</span><span class="tab-pin" data-key="meetings" title="상단에 고정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 00-1.11-1.79l-1.78-.9A2 2 0 0115 10.76V6h1a1 1 0 000-2H8a1 1 0 000 2h1v4.76a2 2 0 01-1.11 1.79l-1.78.9A2 2 0 005 15.24V17z"/></svg></span><span class="tab-edit" data-key="meetings" title="Rename">✎</span></button>
       <button class="tab-btn" data-view="knowledge"><span class="tab-icon">::</span><span class="tab-label" data-key="knowledge">Knowledge</span><span class="tab-pin" data-key="knowledge" title="상단에 고정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 00-1.11-1.79l-1.78-.9A2 2 0 0115 10.76V6h1a1 1 0 000-2H8a1 1 0 000 2h1v4.76a2 2 0 01-1.11 1.79l-1.78.9A2 2 0 005 15.24V17z"/></svg></span><span class="tab-edit" data-key="knowledge" title="Rename">✎</span></button>
       <button class="tab-btn" data-view="reference"><span class="tab-icon">~</span><span class="tab-label" data-key="reference">Reference</span><span class="tab-pin" data-key="reference" title="상단에 고정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 00-1.11-1.79l-1.78-.9A2 2 0 0115 10.76V6h1a1 1 0 000-2H8a1 1 0 000 2h1v4.76a2 2 0 01-1.11 1.79l-1.78.9A2 2 0 005 15.24V17z"/></svg></span><span class="tab-edit" data-key="reference" title="Rename">✎</span></button>
     </div>
@@ -4727,7 +4725,7 @@ function renderTabOrder(){
   if(!row) return;
   row.querySelectorAll('.tab-divider, .nav-section-divider').forEach(el=>el.remove());
   const buttons = Array.from(row.querySelectorAll('.tab-btn'));
-  const baseOrder = ['today','calendar','routines','memo','meetings','knowledge','reference'];
+  const baseOrder = ['today','calendar','routines','memo','knowledge','reference'];
   const baseIndex = key => {
     const idx = baseOrder.indexOf(key);
     return idx === -1 ? 999 : idx;
@@ -4744,7 +4742,7 @@ function renderTabOrder(){
     row.appendChild(divider);
   }
   unpinned.forEach((b, idx)=>{
-    if(b.dataset.view === 'meetings'){
+    if(b.dataset.view === 'knowledge'){
       const divider = document.createElement('div');
       divider.className = 'nav-section-divider';
       divider.innerHTML = '<span>Records & Reference</span>';
@@ -5447,7 +5445,7 @@ setTimeout(()=>{moriSetActiveView(document.querySelector('.tab-btn.active')?.dat
  a.addEventListener('click',()=>choose(false));b.addEventListener('click',()=>choose(true));
 })();
 </script>
-<script src="./life-calendar.js?v=2"></script>
+<script src="./life-calendar.js?v=3"></script>
   <div class="app-toast" id="app-toast" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>
