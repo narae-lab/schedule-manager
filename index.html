@@ -1957,6 +1957,15 @@
 #today-table .today-group-row .unscheduled-toggle:hover{text-decoration:underline;color:var(--text);}
 
 </style>
+<style>
+#view-routines .routine-switcher{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px;text-align:left}
+#view-routines .routine-switcher button{border:1px solid var(--border);background:var(--surface);color:inherit;padding:8px 15px;border-radius:7px;cursor:pointer}
+#view-routines .routine-switcher button[aria-pressed="true"]{background:var(--surface-alt);font-weight:650}
+#view-routines [hidden]{display:none!important}
+#view-routines .routine-item .row-del{opacity:1!important;flex:0 0 auto;padding:4px 8px!important;font-size:13px;white-space:nowrap;color:var(--text-sec)}
+#view-routines .routine-item .row-del:hover{color:#c4554d}
+#work-calendar-panel{padding:12px 6px 0;text-align:left}
+</style>
 </head>
 <body>
 <div class="login-overlay" id="login-overlay">
@@ -1991,7 +2000,7 @@
   <aside class="mori-activitybar" aria-label="Quick navigation">
     <button class="mori-activity-icon small" id="mori-explorer-toggle" title="Toggle explorer" aria-label="Toggle explorer">☰</button>
     <button class="mori-activity-logo active" data-target-view="today" title="Today">M</button>
-    <button class="mori-activity-icon" data-target-view="calendar" title="Calendar">C</button>
+    <button class="mori-activity-icon" data-target-view="calendar" title="Life Calendar">C</button>
     <button class="mori-activity-icon" data-target-view="routines" title="Routines">R</button>
     <button class="mori-activity-icon" data-target-view="memo" title="Notes">N</button>
     <button class="mori-activity-icon" data-target-view="meetings" title="Meetings">M</button>
@@ -2005,7 +2014,7 @@
     <div class="rail-title"><span class="ck-icon">M</span>Schedule<button class="mobile-settings-toggle" id="mobile-settings-toggle" aria-label="Settings">⚙</button></div>
     <div class="tab-row">
       <button class="tab-btn active" data-view="today"><span class="tab-icon">&gt;_</span><span class="tab-label" data-key="today">Today</span><span class="nav-badge" id="today-nav-badge"></span><span class="tab-pin" data-key="today" title="상단에 고정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 00-1.11-1.79l-1.78-.9A2 2 0 0115 10.76V6h1a1 1 0 000-2H8a1 1 0 000 2h1v4.76a2 2 0 01-1.11 1.79l-1.78.9A2 2 0 005 15.24V17z"/></svg></span><span class="tab-edit" data-key="today" title="Rename">✎</span></button>
-      <button class="tab-btn" data-view="calendar"><span class="tab-icon">#</span><span class="tab-label" data-key="calendar">Calendar</span><span class="tab-pin" data-key="calendar" title="상단에 고정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 00-1.11-1.79l-1.78-.9A2 2 0 0115 10.76V6h1a1 1 0 000-2H8a1 1 0 000 2h1v4.76a2 2 0 01-1.11 1.79l-1.78.9A2 2 0 005 15.24V17z"/></svg></span><span class="tab-edit" data-key="calendar" title="Rename">✎</span></button>
+      <button class="tab-btn" data-view="calendar"><span class="tab-icon">#</span><span class="tab-label" data-key="calendar">Life Calendar</span><span class="tab-pin" data-key="calendar" title="상단에 고정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 00-1.11-1.79l-1.78-.9A2 2 0 0115 10.76V6h1a1 1 0 000-2H8a1 1 0 000 2h1v4.76a2 2 0 01-1.11 1.79l-1.78.9A2 2 0 005 15.24V17z"/></svg></span><span class="tab-edit" data-key="calendar" title="Rename">✎</span></button>
       <button class="tab-btn" data-view="routines"><span class="tab-icon">{ }</span><span class="tab-label" data-key="routines">Routines</span><span class="tab-pin" data-key="routines" title="상단에 고정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 00-1.11-1.79l-1.78-.9A2 2 0 0115 10.76V6h1a1 1 0 000-2H8a1 1 0 000 2h1v4.76a2 2 0 01-1.11 1.79l-1.78.9A2 2 0 005 15.24V17z"/></svg></span><span class="tab-edit" data-key="routines" title="Rename">✎</span></button>
       <button class="tab-btn" data-view="memo"><span class="tab-icon">@</span><span class="tab-label" data-key="memo">Notes</span><span class="tab-pin" data-key="memo" title="상단에 고정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 00-1.11-1.79l-1.78-.9A2 2 0 0115 10.76V6h1a1 1 0 000-2H8a1 1 0 000 2h1v4.76a2 2 0 01-1.11 1.79l-1.78.9A2 2 0 005 15.24V17z"/></svg></span><span class="tab-edit" data-key="memo" title="Rename">✎</span></button>
       <button class="tab-btn" data-view="meetings"><span class="tab-icon">○</span><span class="tab-label" data-key="meetings">Meetings</span><span class="tab-pin" data-key="meetings" title="상단에 고정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 00-1.11-1.79l-1.78-.9A2 2 0 0115 10.76V6h1a1 1 0 000-2H8a1 1 0 000 2h1v4.76a2 2 0 01-1.11 1.79l-1.78.9A2 2 0 005 15.24V17z"/></svg></span><span class="tab-edit" data-key="meetings" title="Rename">✎</span></button>
@@ -2166,43 +2175,7 @@
     </section>
 
     <!-- CALENDAR -->
-    <section class="view" id="view-calendar">
-      <div class="section-bar">Calendar</div>
-      <div style="padding-top:18px;">
-        <div class="cal-nav">
-          <button id="cal-prev" aria-label="Previous month">‹</button>
-          <div class="label" id="cal-label"></div>
-          <button id="cal-next" aria-label="Next month">›</button>
-          <button id="cal-today-btn" style="width:auto;padding:0 12px;font-size:12.5px;">Today</button>
-        </div>
-        <div class="cal-body-row">
-          <div class="cal-grid-wrap">
-            <div class="cal-grid" id="cal-grid"></div>
-          </div>
-          <aside class="day-timeline" id="day-timeline">
-            <div class="day-timeline-title" id="day-timeline-title">Select a date</div>
-            <div id="day-timeline-allday"></div>
-            <div id="day-timeline-hours"></div>
-          </aside>
-        </div>
-        <div class="cal-detail" id="cal-detail" style="display:none;">
-          <div class="section-bar" id="cal-detail-date" style="margin-bottom:10px;"></div>
-          <div class="table-scroll"><table class="dbtable"><tbody id="cal-detail-tbody"></tbody></table></div>
-
-          <div class="section-bar" style="margin-top:20px;">Notices</div>
-          <div id="notice-list" style="margin:10px 0;"></div>
-          <div class="notice-add-form">
-            <input type="text" id="notice-title" placeholder="e.g. Team member vacation">
-            <label>From <input type="date" id="notice-start"></label>
-            <label>To <input type="date" id="notice-end"></label>
-            <label>Start <select id="notice-start-time"></select></label>
-            <label>End <select id="notice-end-time"></select></label>
-            <div class="color-swatch-row" id="notice-color-swatches"></div>
-            <button id="notice-add-btn">+ Add Notice</button>
-          </div>
-        </div>
-      </div>
-    </section>
+    <section class="view" id="view-calendar"></section>
 
     <!-- MEMO -->
     <section class="view" id="view-memo">
@@ -2237,7 +2210,8 @@
     <!-- ROUTINES -->
     <section class="view" id="view-routines">
       <div class="section-bar">Routines</div>
-      <div style="padding-top:16px;">
+      <div class="routine-switcher"><button type="button" id="routine-list-mode" aria-pressed="true">루틴 목록</button><button type="button" id="routine-calendar-mode" aria-pressed="false">업무 캘린더</button></div>
+      <div id="routine-list-panel" style="padding-top:16px;">
         <div class="routine-group" data-freq="daily">
           <div class="routine-group-title">Daily</div>
           <div class="routine-list" id="routine-list-daily"></div>
@@ -2259,6 +2233,43 @@
           <div class="routine-add-row" data-freq="quarterly">+ New</div>
         </div>
       </div>
+      <div id="work-calendar-panel" hidden>
+      <div class="section-bar">업무 캘린더</div>
+      <div style="padding-top:18px;">
+        <div class="cal-nav">
+          <button id="cal-prev" aria-label="Previous month">‹</button>
+          <div class="label" id="cal-label"></div>
+          <button id="cal-next" aria-label="Next month">›</button>
+          <button id="cal-today-btn" style="width:auto;padding:0 12px;font-size:12.5px;">Today</button>
+        </div>
+        <div class="cal-body-row">
+          <div class="cal-grid-wrap">
+            <div class="cal-grid" id="cal-grid"></div>
+          </div>
+          <aside class="day-timeline" id="day-timeline">
+            <div class="day-timeline-title" id="day-timeline-title">Select a date</div>
+            <div id="day-timeline-allday"></div>
+            <div id="day-timeline-hours"></div>
+          </aside>
+        </div>
+        <div class="cal-detail" id="cal-detail" style="display:none;">
+          <div class="section-bar" id="cal-detail-date" style="margin-bottom:10px;"></div>
+          <div class="table-scroll"><table class="dbtable"><tbody id="cal-detail-tbody"></tbody></table></div>
+
+          <div class="section-bar" style="margin-top:20px;">Notices</div>
+          <div id="notice-list" style="margin:10px 0;"></div>
+          <div class="notice-add-form">
+            <input type="text" id="notice-title" placeholder="e.g. Team member vacation">
+            <label>From <input type="date" id="notice-start"></label>
+            <label>To <input type="date" id="notice-end"></label>
+            <label>Start <select id="notice-start-time"></select></label>
+            <label>End <select id="notice-end-time"></select></label>
+            <div class="color-swatch-row" id="notice-color-swatches"></div>
+            <button id="notice-add-btn">+ Add Notice</button>
+          </div>
+        </div>
+      </div>
+</div>
     </section>
 
     <!-- REFERENCE -->
@@ -2429,7 +2440,7 @@ const DEFAULT_ROUTINES = [
   { id:'r7', title:'협정국민연금 가입자 서류 송부', frequency:'monthly', dayOfWeek:null, dayOfMonth:null, note:'', createdAt:'' },
   { id:'r8', title:'워라밸 일자리 장려금 신청', frequency:'quarterly', dayOfWeek:null, dayOfMonth:null, note:'', createdAt:'' }
 ];
-const DEFAULT_TAB_NAMES = { today:'Today', calendar:'Calendar', memo:'Notes', routines:'Routines', reference:'Reference', meetings:'Meetings', knowledge:'Knowledge' };
+const DEFAULT_TAB_NAMES = { today:'Today', calendar:'Life Calendar', memo:'Notes', routines:'Routines', reference:'Reference', meetings:'Meetings', knowledge:'Knowledge' };
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DOW_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const CATEGORY_PALETTE_PASTEL = [
@@ -4302,9 +4313,11 @@ function renderRoutines(){
       noteBtn.addEventListener('click', (e)=>{ e.stopPropagation(); openNoteModal(r, 'routine'); });
       row.appendChild(noteBtn);
       const del = buildDeleteBtn(r, ()=>{
+        if(!confirm('이 루틴을 영구 삭제할까요?')) return;
         state.routines = state.routines.filter(x=>x.id!==r.id);
         saveState(); renderRoutines(); renderCalendar(); renderTodayAlerts();
       });
+      del.textContent='삭제'; del.title='루틴 영구 삭제';
       row.appendChild(del);
       listEl.appendChild(row);
     });
@@ -4815,7 +4828,7 @@ document.getElementById('memo-add-btn').addEventListener('click', ()=>{
 function applyTabNames(){
   document.querySelectorAll('.tab-label').forEach(el=>{
     const key = el.dataset.key;
-    el.textContent = state.tabNames[key] || DEFAULT_TAB_NAMES[key];
+    el.textContent = key==='calendar' && (!state.tabNames[key] || state.tabNames[key]==='Calendar') ? 'Life Calendar' : (state.tabNames[key] || DEFAULT_TAB_NAMES[key]);
   });
 }
 
@@ -5386,8 +5399,8 @@ supabaseClient.auth.onAuthStateChange((event, session)=>{
 
 // MORI shell synchronization
 function moriSetActiveView(viewKey){
-  const labels={today:'today.todo',calendar:'calendar.md',routines:'rhythm.json',memo:'notes.md',meetings:'meetings.log',knowledge:'knowledge.db',reference:'reference.md'};
-  const names={today:'Today',calendar:'Calendar',routines:'Routines',memo:'Notes',meetings:'Meetings',knowledge:'Knowledge',reference:'Reference'};
+  const labels={today:'today.todo',calendar:'life.calendar',routines:'rhythm.json',memo:'notes.md',meetings:'meetings.log',knowledge:'knowledge.db',reference:'reference.md'};
+  const names={today:'Today',calendar:'Life Calendar',routines:'Routines',memo:'Notes',meetings:'Meetings',knowledge:'Knowledge',reference:'Reference'};
   const tab=document.getElementById('mori-editor-tab-label'); if(tab) tab.textContent=labels[viewKey]||viewKey;
   const crumb=document.getElementById('mori-breadcrumb-view'); if(crumb) crumb.textContent=names[viewKey]||viewKey;
   const status=document.getElementById('mori-status-view'); if(status) status.textContent='VIEW:'+(viewKey||'').toUpperCase();
@@ -5427,6 +5440,14 @@ document.getElementById('theme-select')?.addEventListener('change',()=>setTimeou
 setTimeout(()=>{moriSetActiveView(document.querySelector('.tab-btn.active')?.dataset.view||'today');moriUpdateThemeLabel();moriApplyExplorerState();},0);
 
 </script>
+<script>
+(function(){
+ const a=document.getElementById('routine-list-mode'),b=document.getElementById('routine-calendar-mode'),list=document.getElementById('routine-list-panel'),cal=document.getElementById('work-calendar-panel');
+ function choose(isCalendar){list.hidden=isCalendar;cal.hidden=!isCalendar;a.setAttribute('aria-pressed',String(!isCalendar));b.setAttribute('aria-pressed',String(isCalendar));if(isCalendar){renderCalendar();renderCalDetail();}}
+ a.addEventListener('click',()=>choose(false));b.addEventListener('click',()=>choose(true));
+})();
+</script>
+<script src="./life-calendar.js?v=2"></script>
   <div class="app-toast" id="app-toast" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>
