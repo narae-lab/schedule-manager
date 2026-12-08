@@ -2881,6 +2881,20 @@ function getWeekRange(dateStr){
 const WEEK_RANGE = getWeekRange(TODAY);
 
 let state = { tasks: [], memos: [], completions: {}, memoCats: [...DEFAULT_CATS], quickNote: '', tabNames: {...DEFAULT_TAB_NAMES}, upcoming: [], upcomingNote: '', weekNote: '', notices: [], routines: [...DEFAULT_ROUTINES], routineCompletions: {}, referenceNote: null, meetings: [], knowledge: [], pinnedTabs: [], theme: 'pastel', layout: { railWidth:168, sidebarWidth:230, todayCols:{}, allCols:{}, upCols:{} } };
+const EMPTY_STATE = JSON.stringify(state);
+let stateReady=false, stateLoading=false, stateGeneration=0, stateRevision=null;
+let saveRunning=false, savePending=false;
+function showStorageWarning(message){
+  let box=document.getElementById('schedule-storage-warning');
+  if(!box){
+    box=document.createElement('div'); box.id='schedule-storage-warning';
+    box.setAttribute('role','alert');
+    box.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;max-width:90vw;padding:12px 16px;border:1px solid #b45309;border-radius:8px;background:#fff7ed;color:#7c2d12;font:13px system-ui;box-shadow:0 2px 8px #0002';
+    document.body.appendChild(box);
+  }
+  box.textContent=message;
+}
+function clearStorageWarning(){document.getElementById('schedule-storage-warning')?.remove();}
 let calYear, calMonth;
 let selectedCalDate = null;
 let focusTaskId = null;
@@ -2888,14 +2902,18 @@ let focusUpcomingId = null;
 
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 
-async function loadState(){
+async function loadState(userId,generation){
   try{
     const { data, error } = await supabaseClient
       .from('schedule_app_state')
-      .select('state')
-      .eq('user_id', currentUser.id)
+      .select('state,updated_at')
+      .eq('user_id', userId)
       .maybeSingle();
     if(error) throw error;
+    if(generation!==stateGeneration || currentUser?.id!==userId) return false;
+    if(data && (!data.state || typeof data.state!=='object' || !Array.isArray(data.state.tasks) || !Array.isArray(data.state.routines))) throw new Error('Invalid saved state');
+    stateRevision=data?.updated_at ?? null;
+    state=JSON.parse(EMPTY_STATE);
     if(data && data.state){
       const parsed = data.state;
       state = Object.assign({tasks:[],memos:[],completions:{},memoCats:[...DEFAULT_CATS],quickNote:'',tabNames:{...DEFAULT_TAB_NAMES},upcoming:[],upcomingNote:'',weekNote:'',notices:[],routines:[...DEFAULT_ROUTINES],routineCompletions:{},theme:'pastel',layout:{railWidth:168,sidebarWidth:230,todayCols:{},allCols:{},upCols:{}}}, parsed);
@@ -2928,7 +2946,11 @@ async function loadState(){
       if(!state.layout.allCols) state.layout.allCols = {};
       if(!state.layout.upCols) state.layout.upCols = {};
     }
-  }catch(e){ console.log('No saved data yet, or load error, starting fresh', e); }
+  }catch(e){
+    console.error('Schedule load failed; writes disabled',e);
+    if(generation===stateGeneration)showStorageWarning('기존 업무 데이터를 불러오지 못했습니다. 데이터 보호를 위해 저장이 차단되었습니다. 페이지를 새로고침해 주세요.');
+    return false;
+  }
   document.getElementById('quick-note').innerHTML = state.quickNote || '';
   document.getElementById('upcoming-note').innerHTML = state.upcomingNote || '';
   document.getElementById('week-note').innerHTML = state.weekNote || '';
@@ -2939,28 +2961,43 @@ async function loadState(){
   updateTabPinUI();
   renderTabOrder();
   renderAll();
+  return true;
 }
 
 let saveTimer=null;
 function saveState(){
+  if(!stateReady || stateLoading || !currentUser){showStorageWarning('데이터 확인이 끝나지 않아 저장할 수 없습니다.');return;}
+  savePending=true;
   clearTimeout(saveTimer);
-  saveTimer=setTimeout(()=>{ attemptSave(1); }, 250);
+  saveTimer=setTimeout(drainSave,250);
 }
-async function attemptSave(attempt){
+async function drainSave(){
+  if(saveRunning || !savePending || !stateReady || !currentUser) return;
+  saveRunning=true;
+  savePending=false;
+  const userId=currentUser.id, generation=stateGeneration;
+  const snapshot=JSON.parse(JSON.stringify(state)), previousRevision=stateRevision;
+  const now=new Date().toISOString();
   try{
-    const { error } = await supabaseClient
-      .from('schedule_app_state')
-      .upsert({ user_id: currentUser.id, state: state, updated_at: new Date().toISOString() });
-    if(error) throw error;
-    flash('Saved');
-  }catch(e){
-    console.error('Save error (attempt '+attempt+')', e);
-    if(attempt < 3){
-      flash('Retrying save…');
-      setTimeout(()=>{ attemptSave(attempt+1); }, 500 * attempt);
+    let result;
+    if(previousRevision===null){
+      result=await supabaseClient.from('schedule_app_state').insert({user_id:userId,state:snapshot,updated_at:now}).select('updated_at').single();
     }else{
-      flash('Save failed');
+      result=await supabaseClient.from('schedule_app_state').update({state:snapshot,updated_at:now}).eq('user_id',userId).eq('updated_at',previousRevision).select('updated_at').maybeSingle();
     }
+    if(result.error)throw result.error;
+    if(!result.data?.updated_at)throw new Error('Concurrent update detected');
+    if(generation===stateGeneration && currentUser?.id===userId){stateRevision=result.data.updated_at;flash('Saved');}
+  }catch(e){
+    console.error('Schedule save blocked',e);
+    if(generation===stateGeneration){
+      stateReady=false;savePending=false;
+      showStorageWarning('저장이 차단되었습니다. 다른 탭의 최신 데이터 또는 연결 상태를 확인해야 합니다. 입력한 내용을 따로 복사한 후 새로고침해 주세요.');
+      flash('Save blocked');
+    }
+  }finally{
+    saveRunning=false;
+    if(savePending && stateReady)drainSave();
   }
 }
 let flashTimer = null;
@@ -4269,7 +4306,7 @@ function occursRoutineOn(r, dateStr){
   if(r.frequency === 'quarterly'){
     if(!r.dayOfMonth) return false;
     const m = new Date(dateStr+'T00:00:00').getMonth(); // 0-indexed
-    return [0,3,6,9].includes(m) && dayOfMonth(dateStr) === r.dayOfMonth;
+    return (Array.isArray(r.quarterMonths)?r.quarterMonths.map(n=>n-1):[0,3,6,9]).includes(m) && dayOfMonth(dateStr) === r.dayOfMonth;
   }
   return false;
 }
@@ -5375,16 +5412,30 @@ const now = new Date();
 calYear = now.getFullYear(); calMonth = now.getMonth();
 
 async function showApp(user){
-  currentUser = user;
-  document.getElementById('login-overlay').style.display = 'none';
-  document.getElementById('app-root').style.display = 'flex';
-  await loadState();
+  if(currentUser?.id===user.id && (stateReady || stateLoading))return;
+  clearTimeout(saveTimer);savePending=false;stateReady=false;stateLoading=true;stateRevision=null;
+  const generation=++stateGeneration;
+  currentUser=user;
+  document.getElementById('login-overlay').style.display='none';
+  const root=document.getElementById('app-root');
+  root.style.display='flex';root.inert=true;
+  showStorageWarning('업무 데이터 확인 중 · 저장 잠금');
+  try{
+    const ok=await loadState(user.id,generation);
+    if(generation!==stateGeneration)return;
+    stateReady=ok;stateLoading=false;
+    if(ok){root.inert=false;clearStorageWarning();}
+  }catch(e){
+    if(generation===stateGeneration){stateLoading=false;stateReady=false;showStorageWarning('업무 화면을 불러오지 못했습니다. 저장이 차단되었습니다. 새로고침해 주세요.');}
+    console.error(e);
+  }
 }
 function showLogin(){
   if(plannedEditor.open) plannedEditor.close();
-  currentUser = null;
-  document.getElementById('login-overlay').style.display = 'flex';
-  document.getElementById('app-root').style.display = 'none';
+  ++stateGeneration;clearTimeout(saveTimer);savePending=false;stateReady=false;stateLoading=false;stateRevision=null;
+  currentUser=null;clearStorageWarning();
+  document.getElementById('login-overlay').style.display='flex';
+  document.getElementById('app-root').style.display='none';
 }
 
 // Google sign-in is wired directly on the button via window.startGoogleSignIn().
@@ -5394,8 +5445,8 @@ document.getElementById('signout-btn').addEventListener('click', async ()=>{
 });
 
 supabaseClient.auth.onAuthStateChange((event, session)=>{
-  if(session && session.user){ showApp(session.user); }
-  else { showLogin(); }
+  if(session && session.user){ setTimeout(()=>showApp(session.user),0); }
+  else { setTimeout(showLogin,0); }
 });
 
 (async ()=>{
