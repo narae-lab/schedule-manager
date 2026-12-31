@@ -1980,6 +1980,18 @@ body .rail .tab-btn.active::before{content:none!important;display:none!important
 <style id="mori-time-plan">
 .today-priority-label{font-size:12px;color:var(--text-sec);white-space:nowrap}
 #today-sidebar{min-width:255px;box-sizing:border-box}
+/* The existing T1/T2/T3 classification remains the single source of time colors. */
+#view-today [data-time-bucket="T1"]{--plan-fill:#dfeae5;--plan-ink:#476b5b}
+#view-today [data-time-bucket="T2"]{--plan-fill:#e2e9f2;--plan-ink:#47617f}
+#view-today [data-time-bucket="T3"]{--plan-fill:#efe4da;--plan-ink:#896b50}
+#view-today .planned-time-button[data-time-bucket]{background:var(--plan-fill);color:var(--plan-ink);border-color:transparent}
+#view-today .planned-time-button[data-time-bucket]:is(:hover,[aria-expanded="true"]){border-color:var(--plan-ink)}
+.time-plan-band{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--plan-fill) 38%,var(--surface));pointer-events:none}
+.time-plan-legend{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 8px;font-size:10px}
+.time-plan-legend span{padding:3px 6px;border-radius:4px;background:var(--plan-fill);color:var(--plan-ink)}
+#view-today .time-plan-block[data-time-bucket]{background:var(--plan-fill);color:var(--plan-ink)}
+#view-today .time-plan-block[data-time-bucket]:not([data-priority="high"]):not([data-priority="low"]):not(.conflict){border-left-color:var(--plan-ink)}
+
 .time-plan-heading{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:5px}
 .time-plan-heading .sidebar-title{margin:0}
 #time-plan-shift{width:auto;max-width:132px;min-width:0;padding:4px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:11px;background:var(--surface);color:var(--text)}
@@ -2209,6 +2221,7 @@ body .rail .tab-btn.active::before{content:none!important;display:none!important
         <aside class="today-sidebar" id="today-sidebar">
           <div class="time-plan-heading"><div class="sidebar-title">TIME PLAN</div><select id="time-plan-shift" aria-label="근무 시간"><option value="8">08:00–17:00</option><option value="9">09:00–18:00</option></select></div>
           <div class="sidebar-sub">업무를 시간표로 드래그 · 블록 하단으로 시간 조절</div>
+          <div class="time-plan-legend" aria-label="시간대별 색상"><span data-time-bucket="T1">T1 오전</span><span data-time-bucket="T2">T2 15시 전</span><span data-time-bucket="T3">T3 15시 이후</span></div>
           <div id="time-plan-status" role="status" aria-live="polite"></div>
           <div class="time-plan-body" id="time-plan-body"></div>
           <div id="time-plan-outside"></div>
@@ -3306,6 +3319,7 @@ function buildPlannedTimeButton(task){
   const label = end ? start + '–' + end : start;
   button.type = 'button';
   button.className = 'planned-time-button' + (label ? '' : ' is-empty');
+  if(isPlannedTime(start)) button.dataset.timeBucket = plannedTimeBucket(start);
   button.textContent = label || '시간 추가';
   button.setAttribute('aria-label', (task.text || '업무') + ' 예정시간 ' + (label || '추가'));
   button.setAttribute('aria-haspopup','dialog');
@@ -3381,6 +3395,11 @@ const planStart=()=>Number(timePlanShift.value)*60;
 const planStop=()=>planStart()+PLAN_LENGTH;
 const planDuration=t=>{const a=planMinute(t.plannedStart),b=planMinute(t.plannedEnd);return a!==null&&b!==null&&b>a?b-a:30;};
 const planOverlap=(a,b,c,d)=>a<d&&c<b;
+function planTimeBands(start,stop){
+  return [{start:0,end:720},{start:720,end:900},{start:900,end:1440}]
+    .map(b=>({start:Math.max(start,b.start),end:Math.min(stop,b.end),bucket:plannedTimeBucket(planClock(b.start))}))
+    .filter(b=>b.start<b.end);
+}
 function planSnap(y,grid,offset=0){
   return Math.max(planStart(),Math.min(planStop()-10,planStart()+Math.round(((y-grid.getBoundingClientRect().top)/grid.clientHeight*PLAN_LENGTH-offset)/10)*10));
 }
@@ -3435,6 +3454,12 @@ function renderTimePlan(){
   const labels=document.createElement('div');labels.className='time-plan-labels';
   const grid=document.createElement('div');grid.className='time-plan-grid';
   const pct=m=>(m-start)/PLAN_LENGTH*100+'%';
+  planTimeBands(start,stop).forEach(b=>{
+    const band=document.createElement('div');
+    band.className='time-plan-band';band.dataset.timeBucket=b.bucket;
+    band.style.top=pct(b.start);band.style.height=(b.end-b.start)/PLAN_LENGTH*100+'%';
+    band.setAttribute('aria-hidden','true');grid.append(band);
+  });
   for(let m=start;m<=stop;m+=30){
     const line=document.createElement('div');
     line.className='time-plan-grid-line'+(m%60?' half':'');line.style.top=pct(m);grid.append(line);
@@ -3445,6 +3470,7 @@ function renderTimePlan(){
   planLaneGroups(visible).forEach(x=>{
     const {task}=x,done=isDoneOn(task,TODAY);
     const el=document.createElement('div');el.className='time-plan-block'+(x.conflict?' conflict':'')+(done?' completed':'');el.dataset.priority=task.priority||'mid';
+    el.dataset.timeBucket=plannedTimeBucket(planClock(x.start));
     el.style.top=pct(x.visibleStart);el.style.height=(x.visibleEnd-x.visibleStart)/PLAN_LENGTH*100+'%';
     el.style.left='calc('+x.lane/x.lanes*100+'% + 2px)';el.style.width='calc('+100/x.lanes+'% - 4px)';
     const range=planClock(x.start)+'–'+planClock(x.end);
