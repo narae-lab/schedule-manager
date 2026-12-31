@@ -1976,6 +1976,44 @@ body .rail .tab-btn.active{box-shadow:inset 2px 0 0 var(--blue)!important}
 body .rail .tab-btn.active::before{content:none!important;display:none!important}
 @media(max-width:600px){body .rail .tab-row{display:flex!important;flex-wrap:wrap;gap:4px!important}body .rail .tab-btn{width:auto!important;flex:0 1 auto!important;padding:8px 14px!important}body .rail .tab-btn .tab-label{overflow:visible}}
 </style>
+
+<style id="mori-time-plan">
+.today-priority-label{font-size:12px;color:var(--text-sec);white-space:nowrap}
+#today-sidebar{min-width:255px;box-sizing:border-box}
+.time-plan-heading{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:5px}
+.time-plan-heading .sidebar-title{margin:0}
+#time-plan-shift{width:auto;max-width:132px;min-width:0;padding:4px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:11px;background:var(--surface);color:var(--text)}
+#time-plan-status{font-size:11px;color:var(--text-sec);line-height:1.5;margin:0 0 8px}
+#time-plan-status.has-conflicts{color:var(--pri-high-text)}
+.time-plan-body{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);padding-bottom:14px}
+.time-plan-labels,.time-plan-grid{position:relative;height:648px}
+.time-plan-label{position:absolute;left:0;font:10px var(--mori-mono,monospace);color:var(--text-sec);transform:translateY(-50%)}
+.time-plan-grid{border:1px solid var(--border);border-radius:5px;background:var(--surface);box-sizing:content-box}
+.time-plan-grid-line{position:absolute;left:0;right:0;border-top:1px solid var(--border);pointer-events:none}
+.time-plan-grid-line.half{border-top-style:dotted;opacity:.55}
+.time-plan-lunch{position:absolute;left:0;right:0;background:var(--surface-alt);color:var(--text-sec);text-align:center;font-size:11px;padding-top:4px;box-sizing:border-box;pointer-events:none}
+.time-plan-block{position:absolute;z-index:2;box-sizing:border-box;min-height:9px;border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:5px;background:var(--blue-soft);color:var(--text);overflow:hidden;padding:3px 5px 5px;cursor:grab;user-select:none}
+.time-plan-block:active{cursor:grabbing}
+.time-plan-block[data-priority=high]{border-left-color:var(--pri-high-text)}
+.time-plan-block[data-priority=low]{border-left-color:var(--text-sec)}
+.time-plan-block.conflict{border-color:var(--pri-high-text)}
+.time-plan-block.completed{opacity:.52;cursor:default}
+.time-plan-block-time{display:block;font:10px var(--mori-mono,monospace);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.time-plan-block-name{display:block;font-size:11px;line-height:1.3;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.time-plan-resize{height:7px;position:absolute;bottom:0;left:0;right:0;cursor:ns-resize;touch-action:none;background:linear-gradient(transparent,color-mix(in srgb,var(--text) 17%,transparent));}
+.time-plan-drop{position:absolute;left:0;right:0;z-index:5;height:2px;background:var(--blue);pointer-events:none}
+.time-plan-drop span{position:absolute;right:0;bottom:3px;padding:1px 4px;border-radius:3px;background:var(--surface);color:var(--blue);font:10px monospace}
+.time-plan-grip{flex:0 0 18px;border:0;background:none;color:var(--text-sec);font-size:17px;padding:0;cursor:grab;line-height:24px}
+.time-plan-grip:hover{color:var(--text)}
+.time-plan-priority{flex:0 0 52px!important;min-width:0!important;max-width:58px!important;font-size:10px!important}
+#time-plan-outside{font-size:11px;color:var(--text-sec);margin-top:8px}
+#time-plan-outside button{display:block;text-align:left;width:100%;border:0;background:transparent;color:var(--text);padding:4px 0;cursor:pointer}
+#planned-time-editor .planned-time-presets{flex-wrap:wrap}
+@media(max-width:680px){#today-sidebar{min-width:0}
+ #today-table[data-mode="time"] .task-cell-row{grid-template-columns:18px 52px minmax(0,1fr) 28px!important}
+ #today-table[data-mode="time"] .task-cell-row .row-del{grid-area:1/4!important}
+ #today-table[data-mode="time"] .task-cell-row .today-inline-comment{grid-column:1/-1!important}}
+</style>
 </head>
 <body>
 <div class="login-overlay" id="login-overlay">
@@ -2093,10 +2131,7 @@ body .rail .tab-btn.active::before{content:none!important;display:none!important
               <span>Today To Do List — <span id="today-date-str"></span></span>
               <span class="section-bar-count" id="today-count"></span>
             </div>
-            <div class="today-head-actions"><div class="today-sort-switch" role="group" aria-label="오늘 업무 정렬">
-              <button type="button" id="today-sort-time" aria-pressed="true">시간순</button>
-              <button type="button" id="today-sort-priority" aria-pressed="false">중요도순</button>
-            </div><button type="button" class="manager-snapshot-btn" id="manager-snapshot-btn">Copy Manager Snapshot</button></div>
+            <div class="today-head-actions"><span class="today-priority-label">중요도순</span><button type="button" class="manager-snapshot-btn" id="manager-snapshot-btn">Copy Manager Snapshot</button></div>
           </div>
           <div class="table-scroll">
           <table class="dbtable" id="today-table">
@@ -2130,6 +2165,7 @@ body .rail .tab-btn.active::before{content:none!important;display:none!important
                 <button type="button" data-minutes="15">15분</button>
                 <button type="button" data-minutes="30">30분</button>
                 <button type="button" data-minutes="60">1시간</button>
+                <button type="button" data-minutes="90">90분</button>
               </div>
               <p id="planned-time-error" role="alert" hidden></p>
               <div class="planned-time-actions">
@@ -2171,13 +2207,12 @@ body .rail .tab-btn.active::before{content:none!important;display:none!important
         <div class="resizer-v" id="resizer-sidebar"></div>
 
         <aside class="today-sidebar" id="today-sidebar">
-          <div class="sidebar-title">Upcoming</div>
-          <div class="sidebar-sub">Changes coming up, things to prepare</div>
-          <div class="rich-toolbar">
-            <button type="button" class="rich-btn" data-cmd="bold" title="Bold"><b>B</b></button>
-            <button type="button" class="rich-btn" data-cmd="underline" title="Underline">U</button>
-          </div>
-          <div id="upcoming-note" class="rich-editable" contenteditable="true" data-placeholder="Write freely here..." style="min-height:340px;"></div>
+          <div class="time-plan-heading"><div class="sidebar-title">TIME PLAN</div><select id="time-plan-shift" aria-label="근무 시간"><option value="8">08:00–17:00</option><option value="9">09:00–18:00</option></select></div>
+          <div class="sidebar-sub">업무를 시간표로 드래그 · 블록 하단으로 시간 조절</div>
+          <div id="time-plan-status" role="status" aria-live="polite"></div>
+          <div class="time-plan-body" id="time-plan-body"></div>
+          <div id="time-plan-outside"></div>
+          <div id="upcoming-note" class="rich-editable" contenteditable="true" hidden style="display:none!important"></div>
         </aside>
       </div>
     </section>
@@ -3051,13 +3086,7 @@ function tasksForToday(){
     const byPriority=priRank(a.priority)-priRank(b.priority);
     const byBlock=timeRank(a.time)-timeRank(b.time);
     const byTime=as.localeCompare(bs);
-    if(state.todaySortMode==='priority'){
-      return byPriority || byBlock || (as && bs ? byTime : 0) ||
-        (a.text||'').localeCompare(b.text||'');
-    }
-    if(!!as!==!!bs) return as ? -1 : 1;
-    if(as && bs) return byTime || byPriority || (a.text||'').localeCompare(b.text||'');
-    return byPriority || byBlock || (a.text||'').localeCompare(b.text||'');
+    return byPriority || byBlock || (as && bs ? byTime : as ? -1 : bs ? 1 : 0) || (a.text||'').localeCompare(b.text||'');
   });
 }
 function tasksForAll(){
@@ -3257,10 +3286,10 @@ function positionPlannedEditor(button){
   plannedEditor.style.top = top + 'px';
 }
 
-function openPlannedEditor(task, button){
+function openPlannedEditor(task, button, proposed){
   plannedEdit = { task, button };
-  plannedStartInput.value = task.plannedStart || '';
-  plannedEndInput.value = task.plannedEnd || '';
+  plannedStartInput.value = proposed ? proposed.start : task.plannedStart || '';
+  plannedEndInput.value = proposed ? proposed.end : task.plannedEnd || '';
   showPlannedError('');
   plannedEditor.style.left = '8px';
   plannedEditor.style.top = '8px';
@@ -3341,19 +3370,153 @@ plannedForm.addEventListener('submit',event=>{
   (row?.querySelector('.planned-time-button') || document.querySelector('#today-tbody .unscheduled-toggle'))?.focus();
 });
 
+
+/* Today: time-axis editor, using the original task time fields. */
+const timePlanShift = document.getElementById('time-plan-shift');
+let timePlanDrag=null;
+const PLAN_LENGTH=540;
+const planMinute=v=>isPlannedTime(v||'')?Number(v.slice(0,2))*60+Number(v.slice(3)):null;
+const planClock=v=>pad(Math.floor(v/60))+':'+pad(v%60);
+const planStart=()=>Number(timePlanShift.value)*60;
+const planStop=()=>planStart()+PLAN_LENGTH;
+const planDuration=t=>{const a=planMinute(t.plannedStart),b=planMinute(t.plannedEnd);return a!==null&&b!==null&&b>a?b-a:30;};
+const planOverlap=(a,b,c,d)=>a<d&&c<b;
+function planSnap(y,grid,offset=0){
+  return Math.max(planStart(),Math.min(planStop()-10,planStart()+Math.round(((y-grid.getBoundingClientRect().top)/grid.clientHeight*PLAN_LENGTH-offset)/10)*10));
+}
+function beginTimePlanDrag(e,task,source,offset){
+  if(isDoneOn(task,TODAY)){e.preventDefault();return;}
+  timePlanDrag={id:task.id,source,offset};
+  e.dataTransfer.effectAllowed='move';
+  e.dataTransfer.setData('text/plain',task.id);
+}
+function clearTimePlanDrag(){
+  timePlanDrag=null;
+  document.querySelectorAll('.time-plan-drop').forEach(el=>el.remove());
+}
+function setTimePlanRange(task,start,end){
+  if(!stateReady||stateLoading||!currentUser||isDoneOn(task,TODAY)||start<0||end>=1440||end<=start)return;
+  task.plannedStart=planClock(start);task.plannedEnd=planClock(end);task.time=plannedTimeBucket(task.plannedStart);
+  saveState();renderToday();renderDayTimeline();
+}
+function planIntervals(tasks){
+  return tasks.map(task=>{
+    const start=planMinute(task.plannedStart),end=planMinute(task.plannedEnd);
+    return {task,start,end,valid:start!==null&&end!==null&&end>start};
+  });
+}
+function planLaneGroups(items){
+  const sorted=items.slice().sort((a,b)=>a.visibleStart-b.visibleStart||a.visibleEnd-b.visibleEnd);
+  let group=[], lanes=[], maxEnd=-Infinity;
+  function flush(){group.forEach(x=>x.lanes=lanes.length);group=[];lanes=[];maxEnd=-Infinity;}
+  sorted.forEach(x=>{
+    if(group.length&&x.visibleStart>=maxEnd)flush();
+    let lane=lanes.findIndex(end=>end<=x.visibleStart);
+    if(lane<0)lane=lanes.length;
+    lanes[lane]=x.visibleEnd;x.lane=lane;maxEnd=Math.max(maxEnd,x.visibleEnd);group.push(x);
+  });
+  if(group.length)flush();
+  return sorted;
+}
+function renderTimePlan(){
+  const body=document.getElementById('time-plan-body');
+  const status=document.getElementById('time-plan-status');
+  const outside=document.getElementById('time-plan-outside');
+  body.replaceChildren();outside.replaceChildren();
+  const start=planStart(),stop=planStop(),list=tasksForToday();
+  const intervals=planIntervals(list);
+  let pairs=0;
+  intervals.forEach((a,i)=>{a.conflict=false;if(!a.valid)return;
+    a.conflict=intervals.some((b,j)=>i!==j&&b.valid&&planOverlap(a.start,a.end,b.start,b.end));
+    pairs+=intervals.slice(i+1).filter(b=>b.valid&&planOverlap(a.start,a.end,b.start,b.end)).length;
+  });
+  status.textContent=intervals.filter(x=>x.valid).length+'/'+list.length+' 시간 배정'+(pairs?' · 시간 겹침 '+pairs+'쌍':'');
+  status.classList.toggle('has-conflicts',pairs>0);
+  const labels=document.createElement('div');labels.className='time-plan-labels';
+  const grid=document.createElement('div');grid.className='time-plan-grid';
+  const pct=m=>(m-start)/PLAN_LENGTH*100+'%';
+  for(let m=start;m<=stop;m+=30){
+    const line=document.createElement('div');
+    line.className='time-plan-grid-line'+(m%60?' half':'');line.style.top=pct(m);grid.append(line);
+    if(m%60===0){const label=document.createElement('span');label.className='time-plan-label';label.style.top=pct(m);label.textContent=planClock(m);labels.append(label);}
+  }
+  const lunch=document.createElement('div');lunch.className='time-plan-lunch';lunch.style.top=pct(720);lunch.style.height=(60/PLAN_LENGTH*100)+'%';lunch.textContent='점심시간';grid.append(lunch);
+  const visible=intervals.filter(x=>x.valid&&x.end>start&&x.start<stop).map(x=>({...x,visibleStart:Math.max(x.start,start),visibleEnd:Math.min(x.end,stop)}));
+  planLaneGroups(visible).forEach(x=>{
+    const {task}=x,done=isDoneOn(task,TODAY);
+    const el=document.createElement('div');el.className='time-plan-block'+(x.conflict?' conflict':'')+(done?' completed':'');el.dataset.priority=task.priority||'mid';
+    el.style.top=pct(x.visibleStart);el.style.height=(x.visibleEnd-x.visibleStart)/PLAN_LENGTH*100+'%';
+    el.style.left='calc('+x.lane/x.lanes*100+'% + 2px)';el.style.width='calc('+100/x.lanes+'% - 4px)';
+    const range=planClock(x.start)+'–'+planClock(x.end);
+    el.title=range+' '+(task.text||'제목 없음')+(x.conflict?' · 다른 업무와 시간 겹침':'')+(done?' · 완료':'');
+    el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',el.title);
+    const time=document.createElement('span');time.className='time-plan-block-time';time.textContent=range;
+    const name=document.createElement('span');name.className='time-plan-block-name';name.textContent=task.text||'제목 없음';el.append(time,name);
+    el.addEventListener('click',()=>{if(!el.dataset.resizing)openPlannedEditor(task,el);});
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPlannedEditor(task,el);}});
+    if(!done){
+      el.draggable=true;
+      el.addEventListener('dragstart',e=>beginTimePlanDrag(e,task,'block',(e.clientY-grid.getBoundingClientRect().top)/grid.clientHeight*PLAN_LENGTH+start-x.start));
+      el.addEventListener('dragend',clearTimePlanDrag);
+      if(x.end<=stop&&x.end-x.visibleStart>=10){
+        const resize=document.createElement('div');resize.className='time-plan-resize';resize.title='끌어 종료시간 조정';resize.draggable=false;
+        resize.addEventListener('pointerdown',e=>{
+          if(e.button!==0)return;
+          e.preventDefault();e.stopPropagation();el.dataset.resizing='1';el.draggable=false;resize.setPointerCapture(e.pointerId);
+          let end=x.end;
+          const move=ev=>{const bounds=grid.getBoundingClientRect();end=Math.max(x.visibleStart+10,Math.min(stop,start+Math.round((ev.clientY-bounds.top)/grid.clientHeight*PLAN_LENGTH/10)*10));el.style.height=(end-x.visibleStart)/PLAN_LENGTH*100+'%';time.textContent=planClock(x.start)+'–'+planClock(end);};
+          const cleanup=()=>{resize.removeEventListener('pointermove',move);resize.removeEventListener('pointerup',finish);resize.removeEventListener('pointercancel',cancel);};
+          const finish=()=>{cleanup();if(end!==x.end)setTimePlanRange(task,x.start,end);else renderTimePlan();};
+          const cancel=()=>{cleanup();renderTimePlan();};
+          resize.addEventListener('pointermove',move);resize.addEventListener('pointerup',finish);resize.addEventListener('pointercancel',cancel);
+        });
+        el.append(resize);
+      }
+    }
+    grid.append(el);
+  });
+  grid.addEventListener('dragover',e=>{
+    if(!timePlanDrag)return;e.preventDefault();e.dataTransfer.dropEffect='move';
+    let line=grid.querySelector('.time-plan-drop');if(!line){line=document.createElement('div');line.className='time-plan-drop';line.append(document.createElement('span'));grid.append(line);}
+    const task=state.tasks.find(t=>t.id===timePlanDrag.id);
+    let m=planSnap(e.clientY,grid,timePlanDrag.offset);
+    if(task&&timePlanDrag.source==='block')m=Math.max(start,Math.min(stop-planDuration(task),m));
+    line.style.top=pct(m);line.firstChild.textContent=planClock(m);
+  });
+  grid.addEventListener('dragleave',e=>{if(!grid.contains(e.relatedTarget))grid.querySelector('.time-plan-drop')?.remove();});
+  grid.addEventListener('drop',e=>{
+    if(!timePlanDrag)return;e.preventDefault();
+    const drag=timePlanDrag,task=state.tasks.find(t=>t.id===drag.id);
+    let m=planSnap(e.clientY,grid,drag.offset);clearTimePlanDrag();
+    if(!task||isDoneOn(task,TODAY))return;
+    const duration=planDuration(task);
+    if(drag.source==='block'){
+      if(duration>PLAN_LENGTH){flash('근무시간보다 긴 업무는 예정시간에서 수정하세요.');return;}
+      m=Math.max(start,Math.min(stop-duration,m));
+      setTimePlanRange(task,m,m+duration);
+    }else{
+      const row=document.querySelector('#today-tbody tr[data-task-id="'+CSS.escape(task.id)+'"]');
+      const anchor=row?.querySelector('.planned-time-button');
+      if(anchor)openPlannedEditor(task,anchor,{start:planClock(m),end:planClock(Math.min(stop,m+duration))});
+    }
+  });
+  body.append(labels,grid);
+  const extras=intervals.filter(x=>x.start!==null&&(!x.valid||x.start<start||x.end>stop));
+  if(extras.length){
+    outside.append('근무 범위 밖 / 종료시간 미지정');
+    extras.forEach(x=>{let btn=document.createElement('button');btn.type='button';btn.textContent=(x.task.plannedStart||'')+(x.task.plannedEnd?'–'+x.task.plannedEnd:'')+' · '+(x.task.text||'제목 없음');btn.addEventListener('click',()=>openPlannedEditor(x.task,btn));outside.append(btn);});
+  }
+}
+timePlanShift.addEventListener('change',renderTimePlan);
+
 // ---------- TODAY TABLE ----------
 function renderToday(){
   if(plannedEditor.open) plannedEditor.close();
   document.getElementById('today-date-str').textContent = TODAY;
   const tbody = document.getElementById('today-tbody');
   tbody.innerHTML='';
-  const mode = state.todaySortMode === 'priority' ? 'priority' : 'time';
+  const mode = 'time'; // Compact table, ordered by priority.
   document.getElementById('today-table').dataset.mode=mode;
-  ['time','priority'].forEach(k=>{
-    const btn=document.getElementById('today-sort-'+k);
-    btn.classList.toggle('active', mode===k);
-    btn.setAttribute('aria-pressed', String(mode===k));
-  });
   const list = tasksForToday();
   document.getElementById('today-count').textContent = list.length ? (list.length+' item'+(list.length>1?'s':'')) : '';
 
@@ -3364,39 +3527,16 @@ function renderToday(){
     tbody.appendChild(tr);
   }
 
-  const scheduledCount = list.filter(t=>!!t.plannedStart).length;
-  const unscheduledCount = list.length-scheduledCount;
-  const hasScheduled=scheduledCount>0;
-  let unscheduledHeaderShown=false;
-  if(mode==='time' && !hasScheduled){
-    const info=document.createElement('tr');info.className='empty-row';
-    const cell=document.createElement('td');cell.colSpan=3;
-    cell.textContent='예정시간을 지정한 업무가 없습니다. 중요도순에서 업무를 확인하거나 예정시간을 입력하세요.';
-    info.appendChild(cell);tbody.appendChild(info);
-  }
   list.forEach(task=>{
-    if(mode==='time' && !task.plannedStart){
-      if(!unscheduledHeaderShown){
-        const groupTr=document.createElement('tr');
-        groupTr.className='today-group-row unscheduled';
-        const groupTd=document.createElement('td');
-        groupTd.colSpan=3;
-        const toggle=document.createElement('button');toggle.type='button';
-        toggle.className='unscheduled-toggle';
-        toggle.textContent=(state.todayShowUnscheduled?'▾':'▸')+' 시간 미지정 업무 '+unscheduledCount+'건'+(state.todayShowUnscheduled?' 접기':' 펼치기');
-        toggle.setAttribute('aria-expanded',String(!!state.todayShowUnscheduled));
-        toggle.addEventListener('click',()=>{state.todayShowUnscheduled=!state.todayShowUnscheduled;renderToday();});
-        groupTd.appendChild(toggle);groupTr.appendChild(groupTd);tbody.appendChild(groupTr);
-        unscheduledHeaderShown=true;
-      }
-      if(!state.todayShowUnscheduled)return;
-    }
     const tr = document.createElement('tr');
     const done = isDoneOn(task, TODAY);
 
     const tdPri = document.createElement('td');
     tdPri.setAttribute('data-label','Priority');
-    tdPri.appendChild(buildPrioritySelect(task, ()=>{ saveState(); renderToday(); }));
+    const priorityControl = buildPrioritySelect(task, ()=>{ saveState(); renderToday(); });
+    priorityControl.classList.add('time-plan-priority');
+    priorityControl.setAttribute('aria-label','업무 중요도');
+    tdPri.appendChild(priorityControl);
 
     const tdTime = document.createElement('td');
     tdTime.setAttribute('data-label','Time');
@@ -3435,7 +3575,18 @@ function renderToday(){
     const rowWrap = document.createElement('div');
     rowWrap.className = 'task-cell-row';
     const txtInput = buildTextInput(task, 'text', done, 'Task name');
-    rowWrap.appendChild(txtInput);
+    const grip = document.createElement('button');
+    grip.type='button'; grip.className='time-plan-grip'; grip.textContent='⠿';
+    grip.title=done?'완료된 업무':'드래그하여 시간 배정 / 클릭하여 시간 수정';
+    grip.setAttribute('aria-label', (task.text||'업무')+' 시간 배정');
+    if(!done) {
+      grip.draggable=true;
+      grip.addEventListener('dragstart',e=>beginTimePlanDrag(e,task,'list',0));
+      grip.addEventListener('dragend',clearTimePlanDrag);
+    }
+    grip.addEventListener('click',()=>openPlannedEditor(task,grip));
+    rowWrap.append(grip,priorityControl,txtInput);
+    txtInput.addEventListener('change',renderTimePlan);
     if(focusTaskId === task.id){ setTimeout(()=>{ txtInput.focus(); }, 0); focusTaskId = null; }
     const repeatSel = document.createElement('select');
     repeatSel.className='repeat-select';
@@ -3498,14 +3649,8 @@ function renderToday(){
   addTr.appendChild(addTd);
   tbody.appendChild(addTr);
   updateNavBadge();
+  renderTimePlan();
 }
-
-document.getElementById('today-sort-time').addEventListener('click',()=>{
-  state.todaySortMode='time';saveState();renderToday();
-});
-document.getElementById('today-sort-priority').addEventListener('click',()=>{
-  state.todaySortMode='priority';saveState();renderToday();
-});
 
 // ---------- ALL TABLE ----------
 function renderAllTasks(){
